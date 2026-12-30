@@ -18,8 +18,6 @@ The course curriculum includes learning about the following:
 * Web Application Penetration Testing
 * Wireless Penetration Testing
 
----
-
 ## Additional Resources
 
 1. The **Active Directory** section includes building your own domain from scratch before exploiting it via several attack vectors.
