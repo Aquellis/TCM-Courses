@@ -8,20 +8,20 @@ The course curriculum includes learning about the following:
    * MITRE ATT&CK framework
 * Lab Building
 * Elastic SIEM Configuration
-    * Installing Elastic Agents
-    * Confirming Zeek Logging
+    * Installing Elastic agents
+    * Confirming Zeek logging
     * Installing and configuring Sysmon
-* Creating and Executing 3 attack scenarios
+* Creating and executing 3 attack scenarios
 * Atomic Red Team
     * Installing Atomic Red Team
     * Running an Atomic
     * Writing a custom Atomic
 * TOML
-    * TOML Overview
+    * TOML overview
     * Creating detections in TOML
     * Validating TOML format using Python
-    * Converting Elastic Detections to TOML files
-* Creating Elastic API Integrations using Python
+    * Converting Elastic detections to TOML files
+* Creating Elastic API integrations using Python
 * GitHub Actions
     * Creating custom GitHub Actions
 * Creating GitHub status badges
