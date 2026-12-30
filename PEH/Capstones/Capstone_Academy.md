@@ -10,7 +10,7 @@ The VM must first be imported into your hypervisor. I used VirtualBox. <br>
 
 Start the victim VM, log in using provided credentials in **root password.txt** and grab its IP address using the commands **dhclient** and **ip a**.
 
-![AcademyIP](../Images/PEH_Academy_victim.PNG)
+![AcademyIP](../../Images/PEH_Academy_victim.PNG)
 
 Ensure your attacker VM can reach this machine by **pinging** it.
 
@@ -68,7 +68,7 @@ We can gain more information from the FTP server by logging in anonymously. Star
 
 We can list the current directory contents using `ls` and we see a file: note.txt. Download this file using the command `get note.txt`.
 
-![AcademyFTP](../Images/PEH_Academy_ftp.PNG)
+![AcademyFTP](../../Images/PEH_Academy_ftp.PNG)
 
 The note reads as follows:
 ```
@@ -100,17 +100,17 @@ It appears that we have more insight on potential user credentials for the acade
 
 Access the academy webpage by opening a browser and going to **http://[VICTIM IP]/academy/** where we find the login page.
 
-![AcademyLogin](../Images/PEH_Academy_login.PNG)
+![AcademyLogin](../../Images/PEH_Academy_login.PNG)
 
 From the note, we know we need StudentRegno to log in - but the password inserted into the database may have already been hashed. I used the site [CrackStation](https://crackstation.net/) to crack the hash.
 
-![AcademyCracked](../Images/PEH_Academy_cracked.PNG)
+![AcademyCracked](../../Images/PEH_Academy_cracked.PNG)
 
 Now we can log into the site using the credentials **10201321:student**.
 
 Navigating to the **My Profile** page we see profile details including name, reg No, Pincode and student photo with the option to upload a new photo.
 
-![Academy](../Images/PEH_Academy_profile.PNG)
+![Academy](../../Images/PEH_Academy_profile.PNG)
 
 My assumption now is that we must abuse the photo upload capability to gain access to this machine.
 
@@ -118,7 +118,7 @@ I use [this site](https://www.revshells.com/) to automatically generate a PHP Pe
 
 Now all that is left is to run the payload which launches the reverse shell. I happened to do that by right-clicking the image and opening it in a new tab.
 
-![AcademyUserShell](../Images/PEH_Academy_shell.PNG)
+![AcademyUserShell](../../Images/PEH_Academy_shell.PNG)
 
 Now we have user-level access into this machine!
 
@@ -137,29 +137,29 @@ chmod u+x linpeas.sh
 Looking through the script output we have two useful findings:
 1. phpMyAdmin credentials
 
-![AcademyPhpAdmin](../Images/PEH_Academy_phpMyadmin.PNG)
+![AcademyPhpAdmin](../../Images/PEH_Academy_phpMyadmin.PNG)
 
 2. A cron job
 
-![AcademyCron](../Images/PEH_Academy_cron.PNG)
+![AcademyCron](../../Images/PEH_Academy_cron.PNG)
 
 Digging into the credentials, we can print the contents of the file **cat /var/www/html/academy/includes/config.php** which gives us the username associated with the password already discovered.
 
-![AcademyCreds](../Images/PEH_Academy_creds.PNG)
+![AcademyCreds](../../Images/PEH_Academy_creds.PNG)
 
 Following the assumption that these credentials have be re-used, we can SSH into the victim machine with the same username:password combo **grimmie:My_V3ryS3cur3_P4ss**.
 
-![AcademySSH](../Images/PEH_Academy_ssh.PNG)
+![AcademySSH](../../Images/PEH_Academy_ssh.PNG)
 
 Now we have pivoted into the user **grimmie** who we can use to now escalate to root privileges.
 
 If you remember, we already know that grimmie has a cron job that runs the **backup.sh** script, now we can edit the contents to include another reverse shell pointed back to our attacker VM.
 
-![AcademyGrimmieShell](../Images/PEH_Academy_grimmieShell.PNG)
+![AcademyGrimmieShell](../../Images/PEH_Academy_grimmieShell.PNG)
 
 *Note: The commented lines are the original file contents*
 
 Now we can start one final netcat listener on the attacker VM and wait for the cron job to execute and grant us root access.
 
-![AcademyRoot](../Images/PEH_Academy_root.PNG)
+![AcademyRoot](../../Images/PEH_Academy_root.PNG)
 
