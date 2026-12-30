@@ -10,7 +10,7 @@ The VM must first be imported into your hypervisor. I used VirtualBox. <br>
 
 Start the victim VM, log in using provided credentials in **accounts.txt** and grab its IP address using the command **ipconfig**.
 
-![ButlerIP](../Images/PEH_Butler_victimIP.PNG)
+![ButlerIP](../../Images/PEH_Butler_victimIP.PNG)
 
 Ensure your attacker VM can reach this machine by **pinging** it.
 
@@ -68,7 +68,7 @@ Nmap done: 1 IP address (1 host up) scanned in 592.67 seconds
 
 The scan doesn't provide us much information other than the web server running on port 8080. If we navigate to the web page `http://[VICTIM IP]:8080/` we see a Jenkins login page:
 
-![ButlerJenkins](../Images/PEH_Butler_jenkinsLogin.PNG)
+![ButlerJenkins](../../Images/PEH_Butler_jenkinsLogin.PNG)
 
 I then use [dirb](https://www.kali.org/tools/dirb/) to discover any sub-directories on the site:
 ```
@@ -102,7 +102,7 @@ Our main option at this point is to bypass the Jenkins authentication page. I us
 
 Use Burp to intercept an authentication attempt from the Jenkins login page and we'll send that request to Burp's **Intruder**.
 
-![JenkinsLoginBurp](../Images/PEH_Butler_jenkinsLoginBurp.PNG)
+![JenkinsLoginBurp](../../Images/PEH_Butler_jenkinsLoginBurp.PNG)
 
 Once in the Intruder, we will do the following:
 * change the attack type to **cluster bomb**
@@ -131,19 +131,19 @@ For the username:password combo `jenkins:jenkins` we see a change in **Response 
 
 Going back to the login page, we can use the credentials **jenkins:jenkins** to attempt authentication. (And it works!)
 
-![JenkinsAccess](../Images/PEH_Butler_jenkinsAccess.PNG)
+![JenkinsAccess](../../Images/PEH_Butler_jenkinsAccess.PNG)
 
 Now we need to find a way to execute code via Jenkins. I used the **Script Console** found under **Manage Jenkins > Script Console** to execute a reverse shell pointing back to our attacker VM.
 
 Since the Script Console works with Groovy, we need to find a working Groovy shell. I modified the one found [here](https://gist.github.com/frohoff/fed1ffaab9b9beeb1c76) to include my attacker's IP and listening port.
 
-![JenkinsScript](../Images/PEH_Butler_jenkinsScript.PNG)
+![JenkinsScript](../../Images/PEH_Butler_jenkinsScript.PNG)
 
 Before running our reverse shell, start a netcat listener on the attacker machine: `nc -nlvp [LISTENING PORT]`
 
 Run the reverse shell script in Jenkins by clicking the **Run** button, which should spawn a shell.
 
-![Butler_UserShell](../Images/PEH_Butler_userShell.PNG)
+![Butler_UserShell](../../Images/PEH_Butler_userShell.PNG)
 
 Now we have user-level access on this machine!
 
@@ -162,11 +162,11 @@ Here, we're forcing certutil (-urlcache -f) to fetch a file from our attacker IP
 
 We can confirm the download was successful by checking the directory contents using `dir`:
 
-![Butler_winPEAS_DL](../Images/PEH_Butler_winPEAS_DL.PNG)
+![Butler_winPEAS_DL](../../Images/PEH_Butler_winPEAS_DL.PNG)
 
 Now we can execute the script by simply entering **winpeas.exe** and start to examine the output. There is one interesting finding under the section **Services Information, Interesting Services -non Microsoft-**:
 
-![Butler_winPEAS_output](../Images/PEH_Butler_winPEAS_output.PNG)
+![Butler_winPEAS_output](../../Images/PEH_Butler_winPEAS_output.PNG)
 
 We see there is a service named **WiseBootAssistant** that executes a file whose path includes spaces but is not enclosed in quotes. The vulnerability is called an 'Unquoted Service Path'. Where Windows interprets the space as an argument break, so the system can be tricked into executing binaries placed either in higher directories or having similar names as the intended executable (Wise.exe vs. Wise Care 365.exe).
 
@@ -181,7 +181,7 @@ As we did before, we can spin up a web server from the attacker VM to serve the 
 
 We cam confirm the download succeeded using the `dir` command:
 
-![Butler_wise](../Images/PEH_Butler_wise.PNG)
+![Butler_wise](../../Images/PEH_Butler_wise.PNG)
 
 Start a new netcat listener on the attacker VM before continuing to execute our new reverse shell: `nc -nlvp [LISTENING PORT]`
 
@@ -189,6 +189,6 @@ The last step to take before gaining privileged access to to stop and restart th
 
 Upon restarting the service, we should have spawned a privileged shell:
 
-![Butler_admin](../Images/PEH_Butler_adminShell.PNG)
+![Butler_admin](../../Images/PEH_Butler_adminShell.PNG)
 
 Now we have SYSTEM level access on this machine!
