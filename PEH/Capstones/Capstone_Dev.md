@@ -10,7 +10,7 @@ The VM must first be imported into your hypervisor. I used VirtualBox. <br>
 
 Start the victim VM, log in using provided credentials in **root password.txt** and grab its IP address using the commands **dhclient** and **ip a**.
 
-![DevIP](../Images/PEH_Dev_victim.PNG)
+![DevIP](../../Images/PEH_Dev_victim.PNG)
 
 Ensure your attacker VM can reach this machine by **pinging** it.
 
@@ -91,13 +91,13 @@ First, create a new directory as the local mount point using: `mkdir /mnt/[MOUNT
 
 After mounting, we can list the contents of the file share with `ls`:
 
-![DevNFS](../Images/PEH_Dev_nfs.PNG)
+![DevNFS](../../Images/PEH_Dev_nfs.PNG)
 
 The lone file **save.zip** is locked with a password. Now we must try and crack it using [fcrackzip](https://www.kali.org/tools/fcrackzip/). You may need to install the package using `apt install fcrackzip`.
 
 Using the command `fcrackzip -v -u -D -p /usr/share/wordlists/rockyou.txt save.zip` we can crack the password. We're launching a dictionary attack (-D) to unzip (-u) the file guessing passwords in the rockyou wordlist file (-p) with verbosity enabled (-v).
 
-![DevPw](../Images/PEH_Dev_savePass.PNG)
+![DevPw](../../Images/PEH_Dev_savePass.PNG)
 
 We can now open the save.zip file using the newly cracked password. Its contents include a private key file (id_rsa) and a text file (todo.txt), which reads:
 ```
@@ -161,18 +161,18 @@ GENERATED WORDS: 4612
 
 We now have 2 useful starting points for investigating further:
 * http://[VICTIM VM IP]/public/index.php 
-    * ![DevBoltSite](../Images/PEH_Dev_boltSite.PNG)
+    * ![DevBoltSite](../../Images/PEH_Dev_boltSite.PNG)
 
 * http://[VICTIM VM IP]:8080/dev/index.php 
-    * ![DevSite](../Images/PEH_Dev_devSite.PNG)
+    * ![DevSite](../../Images/PEH_Dev_devSite.PNG)
 
 The Bolt site on port 80 asks us to create a new user **which will be granted root privileges**. Create a new user to continue gathering info from the app. After logging in we will see the user's dashboard:
 
-![Dev_dashboard](../Images/PEH_Dev_dashboard.PNG)
+![Dev_dashboard](../../Images/PEH_Dev_dashboard.PNG)
 
 If we navigate to the **Configuration > Main configuration** page, we see the contents of the **config://config.yml** file which provides database credentials. Be sure to save these for later.
 
-![Dev_DBpass](../Images/PEH_Dev_DBpass.PNG)
+![Dev_DBpass](../../Images/PEH_Dev_DBpass.PNG)
 
 ## Gaining a Foothold
 
@@ -180,7 +180,7 @@ Since we have discovered that the machine is running the web development platfor
 
 Use **searchsploit** to search for issues listed in the [exploit-db](https://www.exploit-db.com/). 
 
-![Dev_searchsploit](../Images/PEH_Dev_searchsploit.PNG)
+![Dev_searchsploit](../../Images/PEH_Dev_searchsploit.PNG)
 
 We have an interesting **Local File Inclusion** finding. We can see more information about the exploit [here](https://www.exploit-db.com/exploits/48411).
 
@@ -192,13 +192,13 @@ http://[VICTIM VM IP]/boltwire/index.php?p=action.search&action=../../../../../.
 
 So we first need to register a new BoltWire user in order to continue exploiting the service. After doing that, open browse to the vulnerable page provided: `http://[VICTIM VM IP]/boltwire/index.php?p=action.search&action=../../../../../../../etc/passwd` where we can see the full listing of the **/etc/passwd** file.
 
-![DevPasswd](../Images/PEH_Dev_passwd.PNG)
+![DevPasswd](../../Images/PEH_Dev_passwd.PNG)
 
 Looking at it closer, there is a user listed named **jeanpaul**, which could be the same person "jp" we've seen before from the **todo.txt** file.
 
 Knowing what we know about jp (that they love java), let's try to log in as them. SSH into the victim VM as jeanpaul using their private key file in the network file share (id_rsa) and their password taken from the config.yml file: **I_love_java**.
 
-![Dev_jp](../Images/PEH_Dev_jp.PNG)
+![Dev_jp](../../Images/PEH_Dev_jp.PNG)
 
 Now we have user-level access into this machine!
 
@@ -218,6 +218,6 @@ Now we can search for an executable on [GTFOBins](https://gtfobins.org/gtfobins/
 
 Running the command `sudo zip /tmp/file.txt /etc/hosts -T -TT '/bin/sh #'` as jeanpaul grants us root access. Confirm this using `whoami`.
 
-![Dev_root](../Images/PEH_Dev_root.PNG)
+![Dev_root](../../Images/PEH_Dev_root.PNG)
 
 There is a flag in **/root/flag.txt**: `Congratz on rooting this box !`
