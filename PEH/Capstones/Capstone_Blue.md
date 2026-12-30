@@ -10,11 +10,11 @@ The VM must first be imported into your hypervisor. I used VirtualBox. <br>
 
 Start the victim VM, log in using one of the provided passwords in **accounts.txt** and grab its IP address using the command **ipconfig**.
 
-![BlueWindowsIP](../Images/PEH_Blue_victim.PNG)
+![BlueWindowsIP](../../Images/PEH_Blue_victim.PNG)
 
 Ensure your attacker VM can reach this machine by **pinging** it.
 
-![BluePing](../Images/PEH_Blue_ping.PNG)
+![BluePing](../../Images/PEH_Blue_ping.PNG)
 
 ## Initial Enumeration
 Run an Nmap scan against the victim VM: <br>
@@ -89,13 +89,13 @@ or via open-source Exploit-DB scripts.
 
 Open metasploit using the command **msfconsole** and use metasploit's **search** capability to find useful modules:
 
-![MetasploitSearch](../Images/PEH_Blue_metasploitSearch.PNG)
+![MetasploitSearch](../../Images/PEH_Blue_metasploitSearch.PNG)
 
 We can use this module using the command `use exploit/windows/smb/ms17_010_eternalblue`.
 
 Before continuing further, we can confirm that the victim VM is vulnerable to this exploit by using **check**:
 
-![MetasploitCheck](../Images/PEH_Blue_metasploitCheck.PNG)
+![MetasploitCheck](../../Images/PEH_Blue_metasploitCheck.PNG)
 
 Configure the module **options** to work with our attacker and victim VMs:
 * RHOST --> victim VM's IP
@@ -103,7 +103,7 @@ Configure the module **options** to work with our attacker and victim VMs:
 
 Run the exploit using **run**:
 
-![MetasploitRun](../Images/PEH_Blue_metasploitRun.PNG)
+![MetasploitRun](../../Images/PEH_Blue_metasploitRun.PNG)
 
 We now have a meterpreter shell open on the victim VM. We can confirm remote access using commands such as **hashdump**, which will dump the password hashes for all users on the machine.
 
@@ -121,7 +121,7 @@ Following the usage directions, first we need to run `./shell_prep.sh` and initi
 * 1 for regular cmd shell
 * 0 for staged payload
 
-![ShellPrep](../Images/PEH_Blue_shellPrepOptions.PNG)
+![ShellPrep](../../Images/PEH_Blue_shellPrepOptions.PNG)
 
 Next we need to run `./listener_prep.sh` and initialize the metasploit listener. I configured the options as follows:
 * LHOST --> attacker VM's IP
@@ -130,12 +130,12 @@ Next we need to run `./listener_prep.sh` and initialize the metasploit listener.
 * 1 for regular cmd shell
 * 0 for staged payload
 
-![ListenerPrep](../Images/PEH_Blue_listenerPrepOptions.PNG)
+![ListenerPrep](../../Images/PEH_Blue_listenerPrepOptions.PNG)
 
 We can see the metasploit listener was created as we see a **multi/handler** was opened and configured in metasploit.
 
 Run the exploit by running the script **eternalblue_exploit7.py**: `python3 eternalblue_exploit7.py [VICTIM VM IP] shellcode/sc_all.bin`
 
-![ExploitRun](../Images/PEH_Blue_exploitRun.PNG)
+![ExploitRun](../../Images/PEH_Blue_exploitRun.PNG)
 
 After exploitation, we can confirm the exploit was successful when the victim VM is forced to shutdown.
