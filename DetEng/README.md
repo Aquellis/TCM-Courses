@@ -12,6 +12,7 @@ The course curriculum includes learning about the following:
     * Confirming Zeek logging
     * Installing and configuring Sysmon
 * Creating and executing 3 attack scenarios
+    * Creating Elastic detections covering each scenario
 * Atomic Red Team
     * Installing Atomic Red Team
     * Running an Atomic
